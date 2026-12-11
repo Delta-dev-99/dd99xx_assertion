@@ -1,0 +1,164 @@
+# Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+
+load("//bazel:assertion_config.bzl", "dd99xx_assertion_config")
+load("//bazel:build_settings.bzl", "string_flag")
+load("//bazel:header_compilation_tests.bzl", "cc_header_compilation_suite", "make_header_map")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "LICENSE",
+    "NOTICE",
+])
+
+# Configuration of the assertion facility, once per build (docs/assertions.md), e.g.
+#     bazel build --@dd99xx_assertion//:preset=hardened //...
+
+string_flag(
+    name = "preset",
+    build_setting_default = "default",  # from -c: debug for fastbuild and dbg, critical for opt
+    values = [
+        "default",
+        "none",
+        "critical",
+        "hardened",
+        "debug",
+    ],
+)
+
+string_flag(
+    name = "min_severity",
+    build_setting_default = "default",  # from the preset
+    values = [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "critical",
+        "none",
+    ],
+)
+
+string_flag(
+    name = "expensive",
+    build_setting_default = "default",  # from the preset
+    values = [
+        "default",
+        "on",
+        "off",
+    ],
+)
+
+string_flag(
+    name = "disabled",
+    build_setting_default = "assume",
+    values = [
+        "assume",
+        "ignore",
+    ],
+)
+
+string_flag(
+    name = "enforced",
+    build_setting_default = "enforce",
+    values = [
+        "enforce",
+        "quick",
+    ],
+)
+
+string_flag(
+    name = "kind_overrides",  # "kind=semantic,...", semantic: ignore, assume, quick, enforce
+    build_setting_default = "",
+)
+
+dd99xx_assertion_config(
+    name = "config",
+    disabled = ":disabled",
+    enforced = ":enforced",
+    expensive = ":expensive",
+    kind_overrides = ":kind_overrides",
+    min_severity = ":min_severity",
+    preset = ":preset",
+    visibility = ["//visibility:private"],
+)
+
+cc_library(
+    name = "headers",
+    hdrs = glob(["include/**/*.hpp"]),
+    strip_include_prefix = "include",
+    visibility = ["//visibility:private"],
+    deps = [":config"],
+)
+
+# the weak default failure handler (docs/assertions.md, "Handling failures")
+cc_library(
+    name = "default_handler",
+    srcs = ["src/default_handler.cpp"],
+    visibility = ["//visibility:private"],
+    deps = [":headers"],
+)
+
+cc_library(
+    name = "assertion",
+    deps = [
+        ":default_handler",
+        ":headers",
+    ],
+)
+
+alias(
+    name = "dd99xx_assertion",
+    actual = ":assertion",
+)
+
+# the name of the same target inside DD99XX
+alias(
+    name = "hosted",
+    actual = ":assertion",
+)
+
+cc_library(
+    name = "test_check",
+    testonly = True,
+    hdrs = ["test_support/dd99xx_test/check.hpp"],
+    strip_include_prefix = "test_support",
+    visibility = ["//visibility:private"],
+)
+
+# every header compiles on its own
+cc_header_compilation_suite(
+    name = "header_tests",
+    hdrs_map = make_header_map(glob(["include/**/*.hpp"])),
+    deps = [":assertion"],
+)
+
+[cc_test(
+    name = src.removeprefix("tests/").removesuffix(".cpp"),
+    size = "small",
+    srcs = [src] + glob(
+        ["tests/*.hpp"],
+        allow_empty = True,
+    ),
+    deps = [
+        ":test_check",
+        ":assertion",
+    ],
+) for src in [
+    "tests/assertion_test.cpp",
+    "tests/default_handler_test.cpp",
+]]
+
+# semantics under per-kind overrides (a per-test configuration; normally configured once per build)
+cc_test(
+    name = "semantics_test",
+    size = "small",
+    srcs = ["tests/semantics_test.cpp"],
+    local_defines = ['DD99XX_ASSERT_KIND_OVERRIDES=\\"element_access=ignore,null_pointer=assume,valid_range=quick,test_custom=enforce\\"'],
+    deps = [
+        ":test_check",
+        ":assertion",
+    ],
+)

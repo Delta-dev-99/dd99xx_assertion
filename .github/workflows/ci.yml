@@ -1,0 +1,56 @@
+# Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+name: CI
+
+"on":
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cmake:
+    name: CMake, ${{ matrix.compiler.cxx }}, ${{ matrix.build-type }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { cxx: g++-14, packages: g++-14 }
+          - { cxx: clang++-20, packages: clang-20 }
+        build-type: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the compiler
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.compiler.packages }}
+      - name: Install CMake 3.24 (the minimum)
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~3.24.0"
+      - name: Configure
+        run: cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.compiler.cxx }} -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Install
+        run: cmake --install build --prefix "$RUNNER_TEMP/prefix"
+
+  bazel:
+    name: Bazel, clang++-20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the compiler
+        run: sudo apt-get update && sudo apt-get install -y clang-20
+      - name: Test
+        env:
+          CC: clang-20
+          CXX: clang++-20
+        run: bazel test //...

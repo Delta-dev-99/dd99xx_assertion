@@ -1,0 +1,19 @@
+@PACKAGE_INIT@
+
+# Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+
+include("${CMAKE_CURRENT_LIST_DIR}/dd99xx_assertionTargets.cmake")
+
+# the assertion settings of the project that uses the package (cache variables DD99XX_ASSERTION_*)
+include("${CMAKE_CURRENT_LIST_DIR}/dd99xx_assertion_settings.cmake")
+if(NOT TARGET dd99xx_assertion_settings)
+    dd99xx_assertion_settings_target(dd99xx_assertion_settings)
+    set_property(TARGET dd99xx::assertion APPEND PROPERTY INTERFACE_LINK_LIBRARIES dd99xx_assertion_settings)
+endif()
+
+# the name of the same target inside DD99XX
+if(NOT TARGET dd99xx::assertion::hosted)
+    add_library(dd99xx::assertion::hosted ALIAS dd99xx::assertion)
+endif()
+
+check_required_components(dd99xx_assertion)

@@ -1,0 +1,3 @@
+# Builds of this module itself (its tests). A project that depends on the module sets C++23 itself.
+common --cxxopt=-std=c++23
+common --host_cxxopt=-std=c++23
