@@ -203,7 +203,8 @@ DD99XX_ASSERT_FAIL(span, element_access, high, "span::at: index out of range");
 - The condition goes last, so it may contain commas.
 - The condition must not have side effects: it is not evaluated unless the assertion is checked.
 - `DD99XX_ASSERT_FAIL` always calls the handler. Use it for operations that are specified to check, such as
-  `at()` when exceptions are disabled, not for preconditions.
+  `at()` or `value()`, not for preconditions. DD99XX never throws: where the standard specifies an exception, the
+  failure is reported through the handler instead.
 
 Severity guidelines (proposed; they may still change):
 

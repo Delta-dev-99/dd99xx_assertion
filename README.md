@@ -30,8 +30,8 @@ include(FetchContent)
 FetchContent_Declare(
     dd99xx_assertion
     GIT_REPOSITORY https://github.com/Delta-dev-99/dd99xx_assertion.git
-    GIT_TAG v0.5.0
-    FIND_PACKAGE_ARGS 0.5.0 CONFIG
+    GIT_TAG v0.5.1
+    FIND_PACKAGE_ARGS 0.5.1 CONFIG
 )
 FetchContent_MakeAvailable(dd99xx_assertion)
 
@@ -39,18 +39,18 @@ target_link_libraries(my_target PRIVATE dd99xx::assertion)
 ```
 
 Or install it (`cmake -B build && cmake --install build --prefix <prefix>`) and use
-`find_package(dd99xx_assertion 0.5.0 CONFIG REQUIRED)`. CMake 3.24 or newer. The settings are cache
+`find_package(dd99xx_assertion 0.5.1 CONFIG REQUIRED)`. CMake 3.24 or newer. The settings are cache
 variables of the project that uses it, e.g. `-DDD99XX_ASSERTION_PRESET=hardened`. Linking `dd99xx::assertion` also
 links the weak default handler.
 
 ### With Bazel
 
 ```starlark
-bazel_dep(name = "dd99xx_assertion", version = "0.5.0")
+bazel_dep(name = "dd99xx_assertion", version = "0.5.1")
 git_override(  # until the module is in a registry
     module_name = "dd99xx_assertion",
     remote = "https://github.com/Delta-dev-99/dd99xx_assertion.git",
-    tag = "v0.5.0",
+    tag = "v0.5.1",
 )
 ```
 
