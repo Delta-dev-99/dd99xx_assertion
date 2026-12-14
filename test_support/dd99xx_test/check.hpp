@@ -24,6 +24,18 @@ namespace dd99xx_test
         __builtin_unreachable();
     }
 
+    // Keeps the computation of `value` in the program: the compiler must have produced it at this point, so the call
+    // that computes it is made even when the result is otherwise unused and the function is marked
+    // [[gnu::const]]/[[gnu::pure]] (whose unused calls may be removed, precondition checks included). For tests that call
+    // a function only to see its precondition check fire, e.g. `dd99xx_test::keep(align_up(p, 3));`, and for
+    // benchmarks. An empty asm statement that reads `value` from memory, the technique of benchmark libraries' "do not
+    // optimize" helpers (GCC and Clang).
+    template <class T>
+    inline void keep(const T & value) noexcept
+    {
+        asm volatile("" : : "m"(value) : "memory");
+    }
+
     inline void report_failure(const char * expression, const char * file, int line) noexcept
     {
         ++failures;
