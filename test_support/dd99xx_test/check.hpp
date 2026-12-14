@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dd99
+// SPDX-License-Identifier: Apache-2.0
+
 #pragma once
 
 // Minimal test helpers for the unit tests (`dd99_cc_component(tests = ...)` in DD99XX).

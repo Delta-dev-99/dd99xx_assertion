@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dd99
+// SPDX-License-Identifier: Apache-2.0
+
 // Semantics of disabled and overridden assertions. Built with
 //   DD99XX_ASSERT_KIND_OVERRIDES="element_access=ignore,null_pointer=assume,valid_range=quick,test_custom=enforce"
 #include <dd99xx/assertion/assertion.hpp>

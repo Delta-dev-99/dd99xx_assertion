@@ -1,5 +1,7 @@
 # dd99xx::assertion — configurable assertions for C++23 libraries
 
+[![CI](https://github.com/Delta-dev-99/dd99xx_assertion/actions/workflows/ci.yml/badge.svg)](https://github.com/Delta-dev-99/dd99xx_assertion/actions/workflows/ci.yml)
+
 DD99XX's assertion facility: precondition checks whose behaviour is chosen once per build, per **kind** of check
 (element access, null pointer, valid range, argument domain, memory contract, internal invariant, or a library's own
 kinds) and per **severity** (`low`, `medium`, `high`, `critical`). Each check is *enforced* (a failure calls one
@@ -30,8 +32,8 @@ include(FetchContent)
 FetchContent_Declare(
     dd99xx_assertion
     GIT_REPOSITORY https://github.com/Delta-dev-99/dd99xx_assertion.git
-    GIT_TAG v0.5.2
-    FIND_PACKAGE_ARGS 0.5.2 CONFIG
+    GIT_TAG v0.5.3
+    FIND_PACKAGE_ARGS 0.5.3 CONFIG
 )
 FetchContent_MakeAvailable(dd99xx_assertion)
 
@@ -39,18 +41,18 @@ target_link_libraries(my_target PRIVATE dd99xx::assertion)
 ```
 
 Or install it (`cmake -B build && cmake --install build --prefix <prefix>`) and use
-`find_package(dd99xx_assertion 0.5.2 CONFIG REQUIRED)`. CMake 3.24 or newer. The settings are cache
+`find_package(dd99xx_assertion 0.5.3 CONFIG REQUIRED)`. CMake 3.24 or newer. The settings are cache
 variables of the project that uses it, e.g. `-DDD99XX_ASSERTION_PRESET=hardened`. Linking `dd99xx::assertion` also
 links the weak default handler.
 
 ### With Bazel
 
 ```starlark
-bazel_dep(name = "dd99xx_assertion", version = "0.5.2")
+bazel_dep(name = "dd99xx_assertion", version = "0.5.3")
 git_override(  # until the module is in a registry
     module_name = "dd99xx_assertion",
     remote = "https://github.com/Delta-dev-99/dd99xx_assertion.git",
-    tag = "v0.5.2",
+    tag = "v0.5.3",
 )
 ```
 

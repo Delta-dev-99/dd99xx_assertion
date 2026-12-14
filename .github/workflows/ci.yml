@@ -1,10 +1,10 @@
-# Generated from DD99XX (0.11.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+# Generated from DD99XX (0.11.1) by tools/export_public; do not edit here: changes are made in DD99XX.
 name: CI
 
+# Not on tags: a release's tag and branch are pushed together and name the same commit, which the branch push tests.
 "on":
   push:
     branches: [main, master]
-    tags: ["v*"]
   pull_request:
 
 concurrency:

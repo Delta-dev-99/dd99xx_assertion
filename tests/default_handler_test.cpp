@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dd99
+// SPDX-License-Identifier: Apache-2.0
+
 // The weak default handler is linked when the program does not define one.
 #include <dd99xx/assertion/assertion.hpp>
 #include <dd99xx_test/check.hpp>
